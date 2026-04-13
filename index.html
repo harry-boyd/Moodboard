@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moodboard</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #f0ede8;
+      padding: 12px;
+    }
+
+    /* ─── GLASS SHARED ─────────────────────────────────────────────────────── */
+
+    .glass {
+      background: rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    }
+
+    /* ─── ENTRY PANEL ──────────────────────────────────────────────────────── */
+
+    #entry-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #entry-panel {
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 340px;
+    }
+
+    #entry-panel input {
+      width: 100%;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.5);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 13px;
+      color: #1a1a1a;
+      outline: none;
+      transition: background 0.15s;
+    }
+
+    #entry-panel input::placeholder {
+      color: rgba(0, 0, 0, 0.35);
+    }
+
+    #input-pinterest,
+    #input-pinterest:disabled {
+      background: rgba(255, 255, 255, 0.5);
+      -webkit-text-fill-color: rgba(200, 80, 80, 0.7);
+      opacity: 1;
+    }
+
+    #input-pinterest::placeholder {
+      color: rgba(200, 80, 80, 0.7);
+      -webkit-text-fill-color: rgba(200, 80, 80, 0.7);
+      opacity: 1;
+    }
+
+    #entry-panel input:focus {
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    #entry-submit {
+      width: 100%;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.75);
+      color: rgba(255, 255, 255, 0.9);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    #entry-submit:disabled {
+      background: rgba(0, 0, 0, 0.2);
+      color: rgba(0, 0, 0, 0.3);
+      cursor: default;
+    }
+
+    #entry-submit:not(:disabled):hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    /* ─── GRID ─────────────────────────────────────────────────────────────── */
+
+    .grid {
+      columns: 280px;
+      column-gap: 10px;
+    }
+
+    .grid-item {
+      break-inside: avoid;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      overflow: hidden;
+      display: block;
+    }
+
+    .grid-item img,
+    .grid-item video {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+    }
+
+    .grid-item.text-block {
+      background: #fff;
+      padding: 20px;
+      font-family: Georgia, serif;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #333;
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .grid-item.text-block p {
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 10;
+      line-clamp: 10;
+      -webkit-box-orient: vertical;
+    }
+
+    .grid-item.link-block img {
+      opacity: 0.9;
+    }
+
+    /* ─── DOWNLOAD BUTTON ──────────────────────────────────────────────────── */
+
+    #download-btn {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border: none;
+      border-radius: 100px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: #1a1a1a;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.15s;
+      white-space: nowrap;
+    }
+
+    #download-btn:hover {
+      opacity: 0.95;
+      transform: translateX(-50%) translateY(-1px);
+    }
+
+    #download-btn:active {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #download-btn:disabled {
+      cursor: default;
+      opacity: 0.7;
+    }
+
+    #download-btn svg {
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ─── ENTRY PANEL ──────────────────────────────────────────────────────── -->
+  <div id="entry-overlay">
+    <div id="entry-panel" class="glass">
+      <input id="input-arena"     type="url" placeholder="Are.na channel URL"  autocomplete="off" spellcheck="false" />
+      <input id="input-pinterest" type="url" placeholder="Pinterest function under construction" autocomplete="off" spellcheck="false" disabled />
+      <button id="entry-submit" disabled>Open</button>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <button id="download-btn" class="glass" style="display:none">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M8 1v9M4.5 6.5 8 10l3.5-3.5" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M2 12h12" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    <span id="download-label">Download everything</span>
+  </button>
+
+  <script>
+    // ─── MANUAL FALLBACK IMAGES ───────────────────────────────────────────────
+    // Drop any image URLs here (e.g. exported from Pinterest or anywhere else)
+    const MANUAL_IMAGES = [
+      // "https://example.com/image.jpg",
+    ];
+
+    // ─────────────────────────────────────────────────────────────────────────
+
+    const grid = document.getElementById("grid");
+
+    // ─── ENTRY PANEL ─────────────────────────────────────────────────────────
+
+    const overlay      = document.getElementById("entry-overlay");
+    const inputArena   = document.getElementById("input-arena");
+    const inputPin     = document.getElementById("input-pinterest");
+    const submitBtn    = document.getElementById("entry-submit");
+
+    function checkSubmitEnabled() {
+      submitBtn.disabled = !inputArena.value.trim() && !inputPin.value.trim();
+    }
+
+    inputArena.addEventListener("input", checkSubmitEnabled);
+    inputPin.addEventListener("input", checkSubmitEnabled);
+
+    function parseArenaSlug(url) {
+      // https://www.are.na/username/channel-slug → "channel-slug"
+      try {
+        const parts = new URL(url.trim()).pathname.replace(/\/$/, "").split("/");
+        return parts[parts.length - 1] || null;
+      } catch { return null; }
+    }
+
+    function parsePinterestBoard(url) {
+      // https://nz.pinterest.com/username/board-slug/ → { username, board }
+      try {
+        const parts = new URL(url.trim()).pathname.replace(/\/$/, "").split("/").filter(Boolean);
+        if (parts.length >= 2) return { username: parts[0], board: parts[1] };
+      } catch {}
+      return null;
+    }
+
+    submitBtn.addEventListener("click", () => {
+      const arenaSlug  = inputArena.value.trim() ? parseArenaSlug(inputArena.value) : null;
+      const pinterestBoard = inputPin.value.trim() ? parsePinterestBoard(inputPin.value) : null;
+
+      // Dismiss panel
+      overlay.style.transition = "opacity 0.25s";
+      overlay.style.opacity = "0";
+      setTimeout(() => overlay.remove(), 260);
+
+      init(arenaSlug, pinterestBoard);
+    });
+
+    // Also submit on Enter
+    [inputArena, inputPin].forEach(el => {
+      el.addEventListener("keydown", e => {
+        if (e.key === "Enter" && !submitBtn.disabled) submitBtn.click();
+      });
+    });
+
+    // ─── HELPERS ─────────────────────────────────────────────────────────────
+
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function createImageItem(src, alt) {
+      const div = document.createElement("div");
+      div.className = "grid-item";
+      const img = document.createElement("img");
+      img.src = src;
+      img.alt = alt || "";
+      img.loading = "lazy";
+      img.onerror = () => div.remove();
+      div.appendChild(img);
+      return div;
+    }
+
+    function createTextItem(content) {
+      const div = document.createElement("div");
+      div.className = "grid-item text-block";
+      const p = document.createElement("p");
+      p.textContent = content;
+      div.appendChild(p);
+      return div;
+    }
+
+    function createVideoItem(src) {
+      const div = document.createElement("div");
+      div.className = "grid-item";
+      const video = document.createElement("video");
+      video.src = src;
+      video.autoplay = true;
+      video.loop = true;
+      video.muted = true;
+      video.playsInline = true;
+      video.onerror = () => div.remove();
+      div.appendChild(video);
+      return div;
+    }
+
+    function insertRandom(el) {
+      const children = grid.children;
+      if (children.length === 0) {
+        grid.appendChild(el);
+      } else {
+        const pos = Math.floor(Math.random() * (children.length + 1));
+        if (pos === children.length) {
+          grid.appendChild(el);
+        } else {
+          grid.insertBefore(el, children[pos]);
+        }
+      }
+    }
+
+    // ─── ARE.NA ───────────────────────────────────────────────────────────────
+
+    let arenaBoardName = "";
+
+    async function fetchArenaChannel(slug) {
+      // Fetch channel metadata first to reliably get the title
+      try {
+        const metaRes = await fetch(`https://api.are.na/v2/channels/${slug}`);
+        if (metaRes.ok) {
+          const meta = await metaRes.json();
+          if (meta.title) arenaBoardName = meta.title;
+        }
+      } catch (err) {
+        console.warn("Are.na metadata fetch failed:", err);
+      }
+
+      const perPage = 100;
+      let page = 1;
+      let blocks = [];
+      while (true) {
+        const url = `https://api.are.na/v2/channels/${slug}/contents?per=${perPage}&page=${page}`;
+        const res = await fetch(url);
+        if (!res.ok) { console.warn(`Are.na fetch failed for "${slug}": ${res.status}`); break; }
+        const data = await res.json();
+        const pageBlocks = data.contents || [];
+        blocks = blocks.concat(pageBlocks);
+        if (pageBlocks.length < perPage) break;
+        page++;
+      }
+      return blocks;
+    }
+
+    function renderArenaBlock(block) {
+      if (block.class === "Channel") return;
+
+      if (block.class === "Image" || block.class === "Attachment") {
+        const imageUrl = block.image?.original?.url || block.image?.large?.url || block.image?.display?.url;
+        if (!imageUrl) return;
+        insertRandom(createImageItem(imageUrl, block.title || ""));
+
+      } else if (block.class === "Text") {
+        const content = block.content_html
+          ? block.content_html.replace(/<[^>]+>/g, " ").trim()
+          : (block.content || "").trim();
+        if (content) insertRandom(createTextItem(content));
+
+      } else if (block.class === "Media") {
+        const imageUrl = block.image?.display?.url || block.image?.large?.url;
+        if (imageUrl) insertRandom(createImageItem(imageUrl, block.title || ""));
+
+      } else if (block.class === "Link") {
+        const imageUrl = block.image?.display?.url || block.image?.large?.url;
+        if (imageUrl) {
+          const el = createImageItem(imageUrl, block.title || "");
+          el.classList.add("link-block");
+          insertRandom(el);
+        }
+      }
+    }
+
+    async function loadArena(slug) {
+      if (!slug) return;
+      try {
+        const blocks = await fetchArenaChannel(slug);
+        shuffle(blocks).forEach(renderArenaBlock);
+      } catch (err) {
+        console.warn(`Are.na error for "${slug}":`, err);
+      }
+    }
+
+    // ─── PINTEREST ────────────────────────────────────────────────────────────
+    // Pinterest API v5 requires an approved developer token.
+    // If you have one, pass it in PINTEREST_TOKEN below.
+    const PINTEREST_TOKEN = "";
+
+    async function loadPinterest(board) {
+      if (!board || !PINTEREST_TOKEN) return;
+      try {
+        const res = await fetch(
+          `https://api.pinterest.com/v5/boards/${board.username}_${board.board}/pins?page_size=100`,
+          { headers: { Authorization: `Bearer ${PINTEREST_TOKEN}` } }
+        );
+        if (!res.ok) { console.warn(`Pinterest fetch failed: ${res.status}`); return; }
+        const data = await res.json();
+        shuffle(data.items || []).forEach(pin => {
+          const imageUrl = pin.media?.images?.["600x"]?.url;
+          if (imageUrl) insertRandom(createImageItem(imageUrl, pin.description || ""));
+        });
+      } catch (err) {
+        console.warn("Pinterest error:", err);
+      }
+    }
+
+    // ─── MANUAL IMAGES ───────────────────────────────────────────────────────
+
+    function loadManualImages() {
+      shuffle([...MANUAL_IMAGES]).forEach(url => insertRandom(createImageItem(url, "")));
+    }
+
+    // ─── DOWNLOAD ALL ─────────────────────────────────────────────────────────
+
+    async function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+    }
+
+    document.getElementById("download-btn").addEventListener("click", async () => {
+      const btn   = document.getElementById("download-btn");
+      const label = document.getElementById("download-label");
+
+      // Collect all grid items in DOM order: images and text blocks
+      const seenUrls = new Set();
+      const items = [...document.querySelectorAll("#grid .grid-item")].reduce((acc, el) => {
+        if (el.classList.contains("text-block")) {
+          acc.push({ type: "text", el });
+        } else {
+          const src = el.querySelector("img")?.src;
+          if (src && !seenUrls.has(src)) { seenUrls.add(src); acc.push({ type: "image", url: src }); }
+        }
+        return acc;
+      }, []);
+
+      if (items.length === 0) {
+        label.textContent = "No images found";
+        setTimeout(() => { label.textContent = "Download everything"; }, 2000);
+        return;
+      }
+
+      btn.disabled = true;
+
+      // Load JSZip and html2canvas on demand
+      label.textContent = "Loading…";
+      try {
+        const libs = [];
+        if (!window.JSZip) libs.push(loadScript("https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"));
+        if (!window.html2canvas) libs.push(loadScript("https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"));
+        await Promise.all(libs);
+      } catch {
+        label.textContent = "Failed to load libraries";
+        btn.disabled = false;
+        setTimeout(() => { label.textContent = "Download everything"; }, 3000);
+        return;
+      }
+
+      const now = new Date();
+      const dateStr = [
+        String(now.getDate()).padStart(2, "0"),
+        String(now.getMonth() + 1).padStart(2, "0"),
+        String(now.getFullYear()).slice(2),
+        "_",
+        String(now.getHours()).padStart(2, "0"),
+        String(now.getMinutes()).padStart(2, "0"),
+      ].join("");
+      const boardName = arenaBoardName || "Moodboard";
+      const safeBoardName = boardName.replace(/[^a-zA-Z0-9_\- ]/g, "").trim();
+
+      const zip = new JSZip();
+      let done = 0, failed = 0;
+      const updateLabel = () => { label.textContent = `Downloading ${done + failed} / ${items.length}…`; };
+      updateLabel();
+
+      await Promise.all(items.map(async (item, i) => {
+        const filename = `${safeBoardName}_${String(i + 1).padStart(3, "0")}`;
+        try {
+          if (item.type === "text") {
+            const canvas = await html2canvas(item.el, { backgroundColor: "#ffffff", scale: 2, logging: false });
+            const blob = await new Promise(res => canvas.toBlob(res, "image/png"));
+            zip.file(`${filename}.png`, blob);
+          } else {
+            const res = await fetch(item.url, { mode: "cors" });
+            if (!res.ok) throw new Error(res.status);
+            const blob = await res.blob();
+            const mimeExt = (blob.type.split("/")[1] || "jpg").split(";")[0];
+            const ext = mimeExt === "webp" ? "jpg" : mimeExt;
+            zip.file(`${filename}.${ext}`, blob);
+          }
+          done++;
+        } catch { failed++; }
+        updateLabel();
+      }));
+
+      if (done === 0) {
+        label.textContent = "Download blocked by CORS";
+        btn.disabled = false;
+        setTimeout(() => { label.textContent = "Download everything"; }, 3000);
+        return;
+      }
+
+      label.textContent = "Zipping…";
+      const zipBlob = await zip.generateAsync({ type: "blob" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(zipBlob);
+      a.download = `BEEF Mood_${safeBoardName}_${dateStr}`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+
+      label.textContent = failed > 0 ? `Downloaded ${done} (${failed} blocked)` : `Downloaded ${done} images`;
+      btn.disabled = false;
+      setTimeout(() => { label.textContent = "Download everything"; }, 4000);
+    });
+
+    // ─── INIT ─────────────────────────────────────────────────────────────────
+
+    async function init(arenaSlug, pinterestBoard) {
+      loadManualImages();
+      await Promise.all([
+        loadArena(arenaSlug),
+        loadPinterest(pinterestBoard),
+      ]);
+      document.getElementById("download-btn").style.display = "flex";
+    }
+  </script>
+</body>
+</html>
